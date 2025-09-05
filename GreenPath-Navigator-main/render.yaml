@@ -1,0 +1,35 @@
+services:
+  # Backend Service
+  - type: web
+    name: greenpath-backend
+    env: node
+    buildCommand: cd server && npm install
+    startCommand: cd server && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - fromSecret: jwt-secret
+      - fromSecret: mongodb-uri
+    healthCheckPath: /
+
+  # Frontend Service
+  - type: web
+    name: greenpath-frontend
+    env: static
+    buildCommand: cd client && npm install && npm run build
+    staticPublishPath: ./client/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: greenpath-backend
+          property: host
+
+# Environment Groups
+envVarGroups:
+  - name: production-env
+    envVars:
+      - key: CLIENT_URL
+        value: https://greenpath-frontend.onrender.com
